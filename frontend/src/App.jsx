@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import { AuthContext, AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
 import MobileBottomNav from './components/MobileBottomNav';
+import JeevDharaLoader from './components/JeevDharaLoader';
 
 // Import Pages
 import Home from './pages/Home';
@@ -22,8 +23,8 @@ const ProtectedRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-[80vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-brand-500"></div>
+      <div className="flex justify-center items-center h-[75vh]">
+        <JeevDharaLoader size="md" message="Authenticating session..." />
       </div>
     );
   }
@@ -41,8 +42,8 @@ const AdminRoute = ({ children }) => {
 
   if (loading) {
     return (
-      <div className="flex justify-center items-center h-[80vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-brand-500"></div>
+      <div className="flex justify-center items-center h-[75vh]">
+        <JeevDharaLoader size="md" message="Verifying administrative access..." />
       </div>
     );
   }

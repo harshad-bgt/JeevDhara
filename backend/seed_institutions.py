@@ -31,7 +31,7 @@ HOSPITAL_NAMES = [
 
 BLOOD_BANK_NAMES = [
     "Red Cross Blood Bank", "Rotary Blood Bank", "Lion's Club Blood Center",
-    "Jeevan Blood Bank", "Sankalp Blood Bank", "Prathama Blood Centre",
+    "JeevDhara Blood Bank", "Sankalp Blood Bank", "Prathama Blood Centre",
     "Think Foundation Blood Bank", "Navjeevan Blood Bank", "Sanjeevani Blood Bank",
     "LifeLine Blood Centre", "Aarohi Blood Bank", "State Government Blood Bank",
     "City Central Blood Bank", "Hope Blood Center", "Aayush Blood Bank",

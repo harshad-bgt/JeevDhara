@@ -17,6 +17,23 @@ def haversine_distance(lat1: float, lon1: float, lat2: float, lon2: float) -> fl
     r = 6371 # Radius of earth in kilometers.
     return c * r
 
+def extract_coordinates(doc: dict) -> tuple[float, float] | None:
+    """
+    Safely extracts numeric (lat, lng) coordinates from a user or request document.
+    """
+    coords = doc.get("coordinates") if isinstance(doc, dict) else None
+    if not isinstance(coords, dict):
+        return None
+    lat = coords.get("lat")
+    lng = coords.get("lng")
+    if lat is None or lng is None:
+        return None
+    try:
+        return float(lat), float(lng)
+    except (TypeError, ValueError):
+        return None
+
+
 def is_blood_compatible(patient_group: str, donor_group: str) -> bool:
     """
     Checks if donor blood group is compatible with patient blood group.

@@ -1,9 +1,14 @@
-from fastapi import Depends, HTTPException, status, Header
+import asyncio
+import logging
+import os
+from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+import firebase_admin
 from firebase_admin import auth
+from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token as google_id_token
 from app.config.firebase import initialize_firebase
 from app.config.database import get_database
-import logging
 
 logger = logging.getLogger(__name__)
 
@@ -12,13 +17,30 @@ security = HTTPBearer()
 # Initialize Firebase on load
 initialize_firebase()
 
+_google_request = google_requests.Request()
+
+
+def _verify_token_sync(token: str) -> dict:
+    if firebase_admin._apps:
+        return auth.verify_id_token(token)
+
+    project_id = os.environ.get("FIREBASE_PROJECT_ID")
+    if not project_id:
+        raise RuntimeError("Neither Firebase Admin credentials nor FIREBASE_PROJECT_ID is configured.")
+
+    decoded = google_id_token.verify_firebase_token(token, _google_request, audience=project_id)
+    if "uid" not in decoded:
+        decoded["uid"] = decoded.get("user_id") or decoded.get("sub")
+    return decoded
+
+
 async def get_current_user_token(credentials: HTTPAuthorizationCredentials = Depends(security)):
     """
     Verifies the Firebase ID token and returns the decoded token payload.
     """
     token = credentials.credentials
     try:
-        decoded_token = auth.verify_id_token(token)
+        decoded_token = await asyncio.to_thread(_verify_token_sync, token)
         return decoded_token
     except Exception as e:
         logger.error(f"Error verifying Firebase token: {e}")

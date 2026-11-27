@@ -44,11 +44,14 @@
   --color-brand-200: #feb2b2;
   --color-brand-300: #fc8181;
   --color-brand-400: #f56565;
-  --color-brand-500: #e53e3e; /* Jeevan Red */
-  --color-brand-600: #c53030;
+  --color-brand-500: #e53935; /* JeevDhara Primary Red */
+  --color-brand-600: #c62828; /* JeevDhara Deep Medical Red */
   --color-brand-700: #9b2c2c;
   --color-brand-850: #822727;
   --color-brand-900: #742a2a;
+  
+  --color-teal-500: #009688; /* JeevDhara Supporting Teal */
+  --color-teal-700: #00695c; /* JeevDhara Deep Teal */
   
   --font-sans: 'Outfit', 'Inter', sans-serif;
 }
@@ -103,26 +106,117 @@
 /* Custom glowing pulse for urgent request cards */
 @keyframes heartbeat {
   0% { transform: scale(1); }
-  14% { transform: scale(1.1); }
+  14% { transform: scale(1.08); }
   28% { transform: scale(1); }
-  42% { transform: scale(1.1); }
+  42% { transform: scale(1.08); }
   70% { transform: scale(1); }
   100% { transform: scale(1); }
 }
 
+.animate-heartbeat {
+  animation: heartbeat 2s infinite ease-in-out;
+}
+
 @keyframes pulse-border {
   0%, 100% {
-    border-color: rgba(239, 68, 68, 0.3);
-    box-shadow: var(--shadow-val), 0 0 14px rgba(239, 68, 68, 0.15);
+    border-color: rgba(229, 57, 53, 0.25);
+    box-shadow: var(--shadow-val), 0 0 12px rgba(229, 57, 53, 0.12);
   }
   50% {
-    border-color: rgba(239, 68, 68, 0.7);
-    box-shadow: var(--shadow-val), 0 0 28px rgba(239, 68, 68, 0.35);
+    border-color: rgba(229, 57, 53, 0.65);
+    box-shadow: var(--shadow-val), 0 0 24px rgba(229, 57, 53, 0.28);
   }
 }
 
 .urgent-pulse {
-  animation: pulse-border 1.5s infinite ease-in-out;
+  animation: pulse-border 1.8s infinite ease-in-out;
+}
+
+/* Liquid wave animation for Signature Blood-Drop Loader */
+@keyframes liquid-wave {
+  0% {
+    transform: translateX(0) translateZ(0);
+  }
+  50% {
+    transform: translateX(-25%) translateZ(0);
+  }
+  100% {
+    transform: translateX(-50%) translateZ(0);
+  }
+}
+
+@keyframes drop-pulse {
+  0%, 100% {
+    transform: scale(1);
+    filter: drop-shadow(0 4px 12px rgba(198, 40, 40, 0.25));
+  }
+  50% {
+    transform: scale(1.03);
+    filter: drop-shadow(0 8px 24px rgba(229, 57, 53, 0.45));
+  }
+}
+
+.animate-liquid-wave {
+  animation: liquid-wave 4s linear infinite;
+}
+
+.animate-drop-pulse {
+  animation: drop-pulse 2.2s ease-in-out infinite;
+}
+
+/* Shimmer Skeleton Loading */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--subtle-bg) 25%,
+    rgba(255, 255, 255, 0.5) 50%,
+    var(--subtle-bg) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite;
+}
+
+.dark .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05) 25%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(255, 255, 255, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite;
+}
+
+/* Button micro-interactions */
+.btn-blood-glow {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-blood-glow:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -4px rgba(229, 57, 53, 0.35);
+}
+
+.btn-blood-glow:active {
+  transform: translateY(0);
+}
+
+.btn-teal-glow {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-teal-glow:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -4px rgba(0, 150, 136, 0.35);
 }
 
 @utility blood-drop {
@@ -133,4 +227,21 @@
 @utility blood-drop-text {
   transform: rotate(45deg);
   display: block;
+}
+
+/* Accessibility: Reduced Motion Support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Dark mode styling for OpenStreetMap tiles */
+.dark .leaflet-tile-pane {
+  filter: brightness(0.65) invert(1) contrast(2) hue-rotate(200deg) saturate(0.25);
 }

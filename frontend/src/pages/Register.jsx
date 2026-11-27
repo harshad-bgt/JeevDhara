@@ -1,6 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { AuthContext } from '../context/AuthContext';
+import JeevDharaLoader from '../components/JeevDharaLoader';
 import {
   Droplet, UserPlus, Mail, Lock, Phone, MapPin, ShieldAlert, Heart, X,
   Activity, Calendar, Scale, Stethoscope, AlertCircle, CheckCircle2, FileText,
@@ -73,7 +74,7 @@ const Register = () => {
     if (role === 'donor' && (Number(weight) < 30 || Number(weight) > 200)) { setError('Please enter a valid body weight (30-200 kg)'); return; }
 
     const finalEmail = user ? user.email || email : email;
-    
+
     const data = {
       name: role === 'hospital' ? hospitalName : role === 'bloodbank' ? bloodBankName : name,
       email: finalEmail, phone, role,
@@ -108,12 +109,15 @@ const Register = () => {
       <div className="card-panel p-6 md:p-8 space-y-6" style={{ border: '1px solid var(--card-border)' }}>
         {/* Header */}
         <div className="flex flex-col items-center text-center space-y-2">
-          <div className="p-2.5 rounded-2xl" style={{ background: 'rgba(220,38,38,0.08)' }}>
-            <Droplet className="w-7 h-7 text-brand-600 fill-brand-600" />
+          <div className="w-14 h-14 p-2 rounded-2xl flex items-center justify-center" style={{ background: 'rgba(229,57,53,0.08)' }}>
+            <img src="/logo-icon.svg" alt="JeevDhara Logo" className="w-full h-full object-contain" />
           </div>
           <h2 className="text-2xl font-black tracking-tight" style={{ color: 'var(--text-heading)' }}>
-            {user ? 'Complete Your Profile' : 'Join Jeevan 2.0'}
+            {user ? 'Complete Your Profile' : 'Join JeevDhara'}
           </h2>
+          <p className="text-xs font-semibold text-teal-700 dark:text-teal-400">
+            Every Drop Carries Life.
+          </p>
           <p className="text-xs font-semibold max-w-md" style={{ color: 'var(--text-muted)' }}>
             {user ? 'We just need a few more details to set up your account.' : 'Register as a Donor, Hospital, or Blood Bank with verified eligibility'}
           </p>
@@ -126,9 +130,8 @@ const Register = () => {
               key={r.id}
               type="button"
               onClick={() => setRole(r.id)}
-              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                role === r.id ? 'bg-brand-600 text-white shadow-md' : ''
-              }`}
+              className={`flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${role === r.id ? 'bg-brand-600 text-white shadow-md' : ''
+                }`}
               style={role === r.id ? {} : { background: 'var(--subtle-bg)', border: '1px solid var(--card-border)', color: 'var(--text-muted)' }}
             >
               {r.icon} {r.label}
@@ -323,9 +326,8 @@ const Register = () => {
                 <div className="flex flex-wrap gap-2">
                   {medicalConditionOptions.map((cond) => (
                     <button key={cond} type="button" onClick={() => handleConditionToggle(cond)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${
-                        selectedConditions.includes(cond) ? 'bg-brand-600 text-white font-bold' : ''
-                      }`}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold cursor-pointer transition-all ${selectedConditions.includes(cond) ? 'bg-brand-600 text-white font-bold' : ''
+                        }`}
                       style={selectedConditions.includes(cond) ? {} : { background: 'var(--subtle-bg)', border: '1px solid var(--card-border)', color: 'var(--text-muted)' }}
                     >{cond}</button>
                   ))}
@@ -389,12 +391,17 @@ const Register = () => {
 
           {/* Submit */}
           <div className="pt-4">
-            <button type="submit" disabled={loading}
-              className="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-brand-600/20 cursor-pointer">
-              {loading ? <div className="animate-spin rounded-full h-4 w-4 border-t-2 border-white"></div> : (
-                <><Heart className="w-4 h-4 fill-current" /><span>Register & Verify Identity</span></>
-              )}
-            </button>
+            {loading ? (
+              <div className="py-4">
+                <JeevDharaLoader size="sm" message="Creating secure profile and geocoding location..." />
+              </div>
+            ) : (
+              <button type="submit" disabled={loading}
+                className="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold py-3.5 rounded-2xl transition-all shadow-lg shadow-brand-600/25 cursor-pointer btn-blood-glow text-xs uppercase tracking-wider">
+                <Heart className="w-4 h-4 fill-current" />
+                <span>Register & Verify Identity</span>
+              </button>
+            )}
           </div>
         </form>
 

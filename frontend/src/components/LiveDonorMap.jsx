@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import api from '../services/api';
-import { MapPin, Droplet, Loader2 } from 'lucide-react';
+import JeevDharaLoader from './JeevDharaLoader';
+import { MapPin, Droplet } from 'lucide-react';
 
 const LiveDonorMap = () => {
   const mapRef = useRef(null);
@@ -112,14 +113,9 @@ const LiveDonorMap = () => {
         scrollWheelZoom: true
       });
 
-      // Use CartoDB dark tiles or light tiles
-      const isDark = document.documentElement.classList.contains('dark');
-      const tileUrl = isDark
-        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
-
-      L.tileLayer(tileUrl, {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/">CARTO</a>',
+      // OpenStreetMap standard tiles (completely free, no API key required)
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
         maxZoom: 19
       }).addTo(map);
 
@@ -410,11 +406,8 @@ const LiveDonorMap = () => {
         style={{ height: '420px', border: '1px solid var(--card-border)' }}
       >
         {loading && (
-          <div className="absolute inset-0 flex items-center justify-center z-10" style={{ background: 'var(--card-bg)' }}>
-            <div className="flex items-center gap-2">
-              <Loader2 className="w-5 h-5 animate-spin text-brand-500" />
-              <span className="text-xs font-bold" style={{ color: 'var(--text-muted)' }}>Loading donor locations...</span>
-            </div>
+          <div className="absolute inset-0 flex items-center justify-center z-10 backdrop-blur-xs" style={{ background: 'var(--card-bg)' }}>
+            <JeevDharaLoader size="sm" message="Synchronizing live geospatial donor network..." />
           </div>
         )}
         <div

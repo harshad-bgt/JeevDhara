@@ -1,6 +1,6 @@
-# Jeevan 2.0 - AI-Powered Blood Lifeline
+# JeevDhara — Every Drop Carries Life
 
-Jeevan 2.0 is a next-generation blood donation matching platform that leverages Python/FastAPI, MongoDB Atlas, and Firebase Authentication to rapidly connect hospitals, blood banks, and donors in critical situations.
+JeevDhara is a next-generation emergency blood donation and hospital matching platform that leverages Python/FastAPI, MongoDB Atlas, and Firebase Authentication to rapidly connect hospitals, blood banks, and donors in critical situations.
 
 ## Technology Stack
 

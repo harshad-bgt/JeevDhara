@@ -9,7 +9,7 @@ const Navbar = () => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [theme, setTheme] = useState(localStorage.getItem('jeevan_theme') || 'light');
+  const [theme, setTheme] = useState(localStorage.getItem('jeevdhara_theme') || localStorage.getItem('jeevan_theme') || 'light');
 
   // Initialize and synchronize theme class on document element
   useEffect(() => {
@@ -18,7 +18,7 @@ const Navbar = () => {
     } else {
       document.documentElement.classList.remove('dark');
     }
-    localStorage.setItem('jeevan_theme', theme);
+    localStorage.setItem('jeevdhara_theme', theme);
   }, [theme]);
 
   const toggleTheme = () => {
@@ -47,16 +47,16 @@ const Navbar = () => {
         {/* LOGO */}
         <Link to="/" className="flex items-center gap-2 group">
           <div
-            className="w-10 h-10 rounded-xl group-hover:scale-105 transition-all duration-300 flex items-center justify-center overflow-hidden bg-white/10"
+            className="w-10 h-10 rounded-xl group-hover:scale-105 transition-all duration-300 flex items-center justify-center overflow-hidden bg-brand-50/50 dark:bg-white/5 p-1"
           >
-            <img src="/logo.png" alt="Jeevan Logo" className="w-full h-full object-contain" />
+            <img src="/logo-icon.svg" alt="JeevDhara Logo" className="w-full h-full object-contain" />
           </div>
           <div className="flex flex-col">
-            <span className="text-xl font-black tracking-wider leading-none" style={{ color: 'var(--text-heading)' }}>
-              JEEVAN 2.0
+            <span className="text-xl font-black tracking-tight leading-none" style={{ color: 'var(--text-heading)' }}>
+              Jeev<span className="text-brand-600">Dhara</span>
             </span>
-            <span className="text-[9px] font-bold tracking-widest uppercase text-brand-600 mt-1">
-              AI-Powered Blood Lifeline
+            <span className="text-[9px] font-bold tracking-wider uppercase text-teal-700 dark:text-teal-400 mt-1">
+              Every Drop Carries Life.
             </span>
           </div>
         </Link>
@@ -214,7 +214,7 @@ const Navbar = () => {
                 to="/register"
                 className="bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold py-2.5 px-5 rounded-xl transition-all shadow-lg shadow-brand-500/30"
               >
-                Join Jeevan 2.0
+                Join JeevDhara
               </Link>
             </div>
           )}

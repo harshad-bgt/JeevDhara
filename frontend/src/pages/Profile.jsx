@@ -1,5 +1,7 @@
 import React, { useState, useContext, useEffect } from 'react';
 import { AuthContext } from '../context/AuthContext';
+import JeevDharaLoader from '../components/JeevDharaLoader';
+import BloodGroupBadge from '../components/BloodGroupBadge';
 import {
   User,
   Phone,
@@ -189,8 +191,8 @@ const Profile = () => {
 
   if (!authUser || !user) {
     return (
-      <div className="flex justify-center items-center h-[60vh]">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-brand-500"></div>
+      <div className="flex justify-center items-center h-[65vh]">
+        <JeevDharaLoader size="md" message="Loading donor medical records..." />
       </div>
     );
   }
@@ -239,9 +241,7 @@ const Profile = () => {
       <div className="card-panel p-6 shadow-sm space-y-4" style={{ border: '1px solid var(--card-border)' }}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4" style={{ borderBottom: '1px solid var(--card-border)' }}>
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl text-brand-600 flex items-center justify-center font-black text-xl" style={{ background: 'rgba(220,38,38,0.08)', border: '1px solid rgba(220,38,38,0.15)' }}>
-              {user.bloodGroup}
-            </div>
+            <BloodGroupBadge bloodGroup={user.bloodGroup} size="lg" />
             <div>
               <h1 className="text-xl font-black" style={{ color: 'var(--text-heading)' }}>{user.name}</h1>
               <p className="text-xs font-semibold" style={labelStyle}>{user.email} &bull; {user.phone}</p>

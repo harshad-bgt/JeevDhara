@@ -12,7 +12,7 @@ def _sync_geocode(address: str) -> dict:
         "limit": 1
     }
     headers = {
-        "User-Agent": "Jeevan-Blood-Donation-App/2.0"
+        "User-Agent": "JeevDhara-Blood-Donation-App/2.0"
     }
     try:
         response = requests.get(url, params=params, headers=headers, timeout=5)

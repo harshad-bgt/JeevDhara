@@ -4,7 +4,7 @@ from app.schemas.models import BloodRequestCreate
 from app.config.database import get_database
 from app.middleware.auth import get_current_user
 from app.services.geocoding_service import geocode_address
-from app.services.matching_service import haversine_distance, is_blood_compatible
+from app.services.matching_service import haversine_distance, is_blood_compatible, extract_coordinates
 from app.services.ai_service import evaluate_donor_match
 from app.services.notification_service import create_notification
 from datetime import datetime
@@ -54,10 +54,15 @@ async def create_request(
     async for donor in cursor:
         if not is_blood_compatible(req_dict["bloodGroup"], donor.get("bloodGroup")):
              continue
+
+        donor_coords = extract_coordinates(donor)
+        if not donor_coords:
+             continue
+        donor_lat, donor_lng = donor_coords
              
         dist = haversine_distance(
              coords["lat"], coords["lng"],
-             donor["coordinates"]["lat"], donor["coordinates"]["lng"]
+             donor_lat, donor_lng
         )
         
         # Max radius 50km
@@ -136,14 +141,20 @@ async def quick_match(payload: MatchRequest):
     async for donor in cursor:
         if not is_blood_compatible(payload.bloodGroup, donor.get("bloodGroup")):
              continue
+
+        donor_coords = extract_coordinates(donor)
+        if not donor_coords:
+             continue
+        donor_lat, donor_lng = donor_coords
              
         dist = haversine_distance(
              coords["lat"], coords["lng"],
-             donor["coordinates"]["lat"], donor["coordinates"]["lng"]
+             donor_lat, donor_lng
         )
         
         # Max radius 50km, OR fallback to text match if Nominatim rate limited
-        is_text_match = payload.hospitalAddress.lower() in donor.get("location", "").lower()
+        donor_location = (donor.get("location") or "").lower()
+        is_text_match = payload.hospitalAddress.lower() in donor_location
         if dist > 50 and not is_text_match:
              continue
              
@@ -225,20 +236,25 @@ async def respond_notification(
     
     if not notif_id or not action:
         raise HTTPException(status_code=400, detail="Missing required fields")
+    if action not in ("accept", "decline"):
+        raise HTTPException(status_code=400, detail="Invalid action; expected 'accept' or 'decline'")
         
     status = "accepted" if action == "accept" else "declined"
     
     try:
-        await db.notifications.update_one(
+        result = await db.notifications.update_one(
              {"_id": ObjectId(notif_id), "userId": str(user["_id"])},
              {"$set": {"responseStatus": status, "isRead": True}}
         )
-    except Exception as e:
-        # Ignore invalid ObjectIds and fallback to string matching if needed
-        await db.notifications.update_one(
+    except Exception:
+        # Fallback to string matching if notif_id is not a valid ObjectId
+        result = await db.notifications.update_one(
              {"_id": notif_id, "userId": str(user["_id"])},
              {"$set": {"responseStatus": status, "isRead": True}}
         )
+
+    if result.matched_count == 0:
+        raise HTTPException(status_code=404, detail="Notification not found")
     
     return {"success": True, "message": f"Response recorded as {status}"}
 

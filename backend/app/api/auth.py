@@ -65,6 +65,8 @@ async def update_profile(
     await db.users.update_one({"_id": user["_id"]}, {"$set": updates})
     
     updated_user = await db.users.find_one({"_id": user["_id"]})
+    if not updated_user:
+        raise HTTPException(status_code=404, detail="User not found")
     updated_user["_id"] = str(updated_user["_id"])
     return {"success": True, "user": updated_user}
 
@@ -117,6 +119,8 @@ async def add_health_checkup(
     )
     
     updated_user = await db.users.find_one({"_id": user["_id"]})
+    if not updated_user:
+        raise HTTPException(status_code=404, detail="User not found")
     updated_user["_id"] = str(updated_user["_id"])
     return {"success": True, "user": updated_user}
 
@@ -135,7 +139,19 @@ async def update_bloodbank_inventory(
     if user.get("role") not in ["hospital", "bloodbank"]:
         raise HTTPException(status_code=403, detail="Only hospitals and blood banks can manage inventory")
         
-    available_units = inventory_data.get("availableUnits", {})
+    raw_units = inventory_data.get("availableUnits", {})
+    if not isinstance(raw_units, dict):
+        raise HTTPException(status_code=400, detail="availableUnits must be an object mapping blood groups to counts")
+
+    available_units = {}
+    for blood_group, count in raw_units.items():
+        try:
+            parsed_count = int(count)
+        except (TypeError, ValueError):
+            raise HTTPException(status_code=400, detail=f"Invalid unit count for {blood_group}")
+        if parsed_count < 0:
+            raise HTTPException(status_code=400, detail=f"Unit count for {blood_group} cannot be negative")
+        available_units[blood_group] = parsed_count
     
     await db.users.update_one(
         {"_id": user["_id"]},

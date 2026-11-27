@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 from app.config.database import get_database
 from app.middleware.auth import get_current_user
-import math
+from app.services.matching_service import extract_coordinates
 import random
 
 router = APIRouter()
@@ -22,9 +22,13 @@ async def get_live_donors():
     async for donor in cursor:
         donor["_id"] = str(donor["_id"])
         # Add random jitter to coordinates for privacy
-        if donor.get("coordinates"):
-             donor["coordinates"]["lat"] += random.uniform(-0.01, 0.01)
-             donor["coordinates"]["lng"] += random.uniform(-0.01, 0.01)
+        coords = extract_coordinates(donor)
+        if coords:
+            lat, lng = coords
+            donor["coordinates"] = {
+                "lat": lat + random.uniform(-0.01, 0.01),
+                "lng": lng + random.uniform(-0.01, 0.01),
+            }
         donors.append(donor)
         
     # Fetch institutions (Hospitals and Blood Banks)
@@ -39,6 +43,28 @@ async def get_live_donors():
         institutions.append(inst)
         
     return {"success": True, "donors": donors, "institutions": institutions}
+
+@router.get("/impact-stats")
+async def get_public_impact_stats():
+    """
+    Public aggregated impact stats for landing page.
+    Queries real database counts without exposing private user data.
+    """
+    db = get_database()
+    donors_count = await db.users.count_documents({"role": "donor"})
+    centres_count = await db.users.count_documents({"role": {"$in": ["hospital", "bloodbank"]}})
+    active_requests_count = await db.requests.count_documents({"status": "pending"})
+    fulfilled_requests_count = await db.requests.count_documents({"status": {"$in": ["fulfilled", "accepted", "completed"]}})
+    
+    return {
+        "success": True,
+        "impact": {
+            "registeredDonors": donors_count,
+            "participatingCentres": centres_count,
+            "activeRequests": active_requests_count,
+            "fulfilledRequests": fulfilled_requests_count,
+        }
+    }
 
 @router.patch("/availability")
 async def toggle_availability(user: dict = Depends(get_current_user)):
