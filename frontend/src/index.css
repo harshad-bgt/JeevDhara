@@ -1,247 +1,208 @@
 @import "tailwindcss";
 
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap');
-
-:root {
-  --app-bg: #f8fafc;
-  --app-fg: #0f172a;
-  --card-bg: #ffffff;
-  --card-border: #e2e8f0;
-  --input-bg: #f1f5f9;
-  --input-border: #cbd5e1;
-  --text-muted: #64748b;
-  --text-heading: #0f172a;
-  --subtle-bg: #f1f5f9;
-  --shadow-val: 0 4px 20px -2px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.03);
-  --body-radial: radial-gradient(at 0% 0%, rgba(239, 68, 68, 0.08) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(241, 245, 249, 0.5) 0px, transparent 50%);
-  --alert-bg: #fff5f5;
-  --alert-border: #fed7d7;
-  --alert-text: #c53030;
-  --mobile-nav-bg: rgba(255, 255, 255, 0.85);
-}
-
-.dark {
-  --app-bg: #0f172a;
-  --app-fg: #f8fafc;
-  --card-bg: #1e293b;
-  --card-border: rgba(255, 255, 255, 0.1);
-  --input-bg: #0f172a;
-  --input-border: rgba(255, 255, 255, 0.15);
-  --text-muted: #94a3b8;
-  --text-heading: #f8fafc;
-  --subtle-bg: #1e293b;
-  --shadow-val: 0 4px 25px -2px rgba(0, 0, 0, 0.6), 0 2px 8px -1px rgba(0, 0, 0, 0.4);
-  --body-radial: radial-gradient(at 0% 0%, rgba(229, 62, 62, 0.15) 0px, transparent 50%), radial-gradient(at 100% 100%, rgba(15, 23, 42, 0.6) 0px, transparent 50%);
-  --alert-bg: rgba(220, 38, 38, 0.1);
-  --alert-border: rgba(220, 38, 38, 0.2);
-  --alert-text: #fca5a5;
-  --mobile-nav-bg: rgba(15, 15, 18, 0.85);
-}
-
 @theme {
+  --color-obsidian: #050505;
+  --color-charcoal: #101010;
+  --color-surface: #171717;
+  --color-surface-elevated: #1F1F1F;
+  --color-ink: #F5F5F5;
+  --color-muted: #A1A1AA;
+  --color-crimson: #C62828;
+  --color-crimson-bright: #E53935;
+  --color-burgundy: #781D2A;
+  --color-teal: #00695C;
+  --color-teal-bright: #26A69A;
+
   --color-brand-50: #fff5f5;
   --color-brand-100: #fed7d7;
   --color-brand-200: #feb2b2;
   --color-brand-300: #fc8181;
   --color-brand-400: #f56565;
-  --color-brand-500: #e53935; /* JeevDhara Primary Red */
-  --color-brand-600: #c62828; /* JeevDhara Deep Medical Red */
+  --color-brand-500: #e53935;
+  --color-brand-600: #c62828;
   --color-brand-700: #9b2c2c;
-  --color-brand-850: #822727;
-  --color-brand-900: #742a2a;
-  
-  --color-teal-500: #009688; /* JeevDhara Supporting Teal */
-  --color-teal-700: #00695c; /* JeevDhara Deep Teal */
-  
-  --font-sans: 'Outfit', 'Inter', sans-serif;
+  --color-brand-800: #781d2a;
+  --color-brand-900: #450a0a;
+
+  --font-display: 'Space Grotesk', 'Manrope', sans-serif;
+  --font-sans: 'Manrope', 'Inter', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Space Grotesk', monospace;
 }
 
-@utility card-panel {
-  background-color: var(--card-bg);
-  border: 1px solid var(--card-border);
-  box-shadow: var(--shadow-val);
-  border-radius: 1.25rem;
-  transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
-}
-
-@utility card-panel-hover {
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+:root {
+  color-scheme: dark;
+  --bg-primary: #050505;
+  --bg-secondary: #101010;
+  --bg-card: #171717;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #F5F5F5;
+  --text-secondary: #A1A1AA;
+  --accent-red: #C62828;
+  --accent-red-bright: #E53935;
+  --accent-burgundy: #781D2A;
+  --accent-teal: #00695C;
 }
 
 @layer base {
-  html, body, #root {
-    background-color: var(--app-bg);
-    color: var(--app-fg);
-    min-height: 100vh;
-  }
-  body {
+  html {
+    scroll-behavior: smooth;
+    background-color: #050505;
+    color: #F5F5F5;
     font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
-    background-image: var(--body-radial);
-    background-attachment: fixed;
-    transition: background-color 0.3s ease, color 0.3s ease;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
   }
+
+  body, #root {
+    background-color: #050505;
+    color: #F5F5F5;
+    min-height: 100dvh;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+/* Editorial Cards & Surfaces */
+@utility editorial-card {
+  background-color: #171717;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  transition: border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@utility editorial-input {
+  background-color: #101010;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: #F5F5F5;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
 }
 
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--subtle-bg);
+  background: #050505;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--text-muted);
+  background: #27272A;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #ef4444;
+  background: #C62828;
 }
 
-/* Custom glowing pulse for urgent request cards */
-@keyframes heartbeat {
-  0% { transform: scale(1); }
-  14% { transform: scale(1.08); }
-  28% { transform: scale(1); }
-  42% { transform: scale(1.08); }
-  70% { transform: scale(1); }
-  100% { transform: scale(1); }
+/* Marquee Animation for Background Typography (FAQ) */
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 34s linear infinite;
+}
+
+/* Heartbeat Pulse */
+@keyframes heartbeat-pulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  14% {
+    transform: scale(1.06);
+  }
+  28% {
+    transform: scale(1);
+  }
+  42% {
+    transform: scale(1.045);
+  }
+  70% {
+    transform: scale(1);
+  }
 }
 
 .animate-heartbeat {
-  animation: heartbeat 2s infinite ease-in-out;
+  animation: heartbeat-pulse 2.2s ease-in-out infinite;
 }
 
-@keyframes pulse-border {
-  0%, 100% {
-    border-color: rgba(229, 57, 53, 0.25);
-    box-shadow: var(--shadow-val), 0 0 12px rgba(229, 57, 53, 0.12);
-  }
-  50% {
-    border-color: rgba(229, 57, 53, 0.65);
-    box-shadow: var(--shadow-val), 0 0 24px rgba(229, 57, 53, 0.28);
-  }
-}
-
-.urgent-pulse {
-  animation: pulse-border 1.8s infinite ease-in-out;
-}
-
-/* Liquid wave animation for Signature Blood-Drop Loader */
-@keyframes liquid-wave {
+/* Liquid Wave for JeevDharaLoader */
+@keyframes wave-slide {
   0% {
-    transform: translateX(0) translateZ(0);
-  }
-  50% {
-    transform: translateX(-25%) translateZ(0);
+    transform: translateX(0);
   }
   100% {
-    transform: translateX(-50%) translateZ(0);
+    transform: translateX(-50%);
   }
 }
 
-@keyframes drop-pulse {
-  0%, 100% {
-    transform: scale(1);
-    filter: drop-shadow(0 4px 12px rgba(198, 40, 40, 0.25));
-  }
-  50% {
-    transform: scale(1.03);
-    filter: drop-shadow(0 8px 24px rgba(229, 57, 53, 0.45));
-  }
+.animate-wave-slide {
+  animation: wave-slide 2.4s linear infinite;
 }
 
-.animate-liquid-wave {
-  animation: liquid-wave 4s linear infinite;
+/* Dark Leaflet Map Overrides */
+.leaflet-container {
+  background: #0a0a0a !important;
+  font-family: var(--font-sans) !important;
 }
 
-.animate-drop-pulse {
-  animation: drop-pulse 2.2s ease-in-out infinite;
+.leaflet-popup-content-wrapper,
+.leaflet-popup-tip {
+  background: #141414 !important;
+  color: #F5F5F5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.75) !important;
 }
 
-/* Shimmer Skeleton Loading */
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
-  }
+.leaflet-popup-close-button {
+  color: #A1A1AA !important;
 }
 
-.skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    var(--subtle-bg) 25%,
-    rgba(255, 255, 255, 0.5) 50%,
-    var(--subtle-bg) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.8s infinite;
+.leaflet-control-zoom a {
+  background-color: #141414 !important;
+  color: #F5F5F5 !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
 }
 
-.dark .skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.05) 25%,
-    rgba(255, 255, 255, 0.12) 50%,
-    rgba(255, 255, 255, 0.05) 75%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.8s infinite;
+.leaflet-control-zoom a:hover {
+  background-color: #222222 !important;
 }
 
-/* Button micro-interactions */
-.btn-blood-glow {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+.leaflet-control-attribution {
+  background: rgba(5, 5, 5, 0.75) !important;
+  color: #71717A !important;
 }
 
-.btn-blood-glow:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px -4px rgba(229, 57, 53, 0.35);
+.leaflet-control-attribution a {
+  color: #A1A1AA !important;
 }
 
-.btn-blood-glow:active {
-  transform: translateY(0);
-}
-
-.btn-teal-glow {
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.btn-teal-glow:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 20px -4px rgba(0, 150, 136, 0.35);
-}
-
-@utility blood-drop {
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-}
-
-@utility blood-drop-text {
-  transform: rotate(45deg);
-  display: block;
-}
-
-/* Accessibility: Reduced Motion Support */
+/* Respect Reduced Motion */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
+  html {
+    scroll-behavior: auto;
   }
-}
-
-/* Dark mode styling for OpenStreetMap tiles */
-.dark .leaflet-tile-pane {
-  filter: brightness(0.65) invert(1) contrast(2) hue-rotate(200deg) saturate(0.25);
+  .animate-marquee,
+  .animate-heartbeat,
+  .animate-wave-slide {
+    animation: none !important;
+  }
 }

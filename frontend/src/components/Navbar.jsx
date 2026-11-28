@@ -1,255 +1,286 @@
-import React, { useContext, useState, useEffect } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import React, { useContext, useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
+import { ArrowUpRight, LogOut, Menu, X } from 'lucide-react';
 import { AuthContext } from '../context/AuthContext';
-import { Droplet, User, LogOut, PlusCircle, Menu, X, Activity, ChevronDown, Sun, Moon, Building2, Database } from 'lucide-react';
+
+const SECTION_LINKS = [
+  { label: 'Home', href: '/#hero' },
+  { label: 'About', href: '/#about' },
+  { label: 'Blood Availability', href: '/#availability' },
+  { label: 'How It Works', href: '/#how-it-works' },
+  { label: 'Events', href: '/#events' },
+  { label: 'Contact', href: '/#contact' },
+];
 
 const Navbar = () => {
-  const { user, applicationProfile: profile, logout, toggleAvailability } = useContext(AuthContext);
-  const navigate = useNavigate();
+  const { user, applicationProfile, logout } = useContext(AuthContext);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [theme, setTheme] = useState(localStorage.getItem('jeevdhara_theme') || localStorage.getItem('jeevan_theme') || 'light');
+  const navigate = useNavigate();
 
-  // Initialize and synchronize theme class on document element
+  const isLanding = location.pathname === '/';
+
   useEffect(() => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
+    const onScroll = () => setScrolled(window.scrollY > 28);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.hash]);
+
+  const handleAnchorNav = (e, href) => {
+    const [path, hash] = href.split('#');
+    if (location.pathname === '/' && hash) {
+      e.preventDefault();
+      const target = document.getElementById(hash);
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth' });
+      }
+      setMenuOpen(false);
+    } else if (hash) {
+      e.preventDefault();
+      navigate('/');
+      setTimeout(() => {
+        document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' });
+      }, 120);
+      setMenuOpen(false);
     }
-    localStorage.setItem('jeevdhara_theme', theme);
-  }, [theme]);
-
-  const toggleTheme = () => {
-    setTheme(theme === 'light' ? 'dark' : 'light');
   };
 
-  const isActive = (path) => location.pathname === path;
-
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
+    setMenuOpen(false);
     navigate('/');
-    setDropdownOpen(false);
   };
-
-  const roleLabel = profile?.role === 'hospital' ? 'Hospital' : profile?.role === 'bloodbank' ? 'Blood Bank' : 'Donor';
 
   return (
-    <nav
-      className="sticky top-0 z-50 py-3.5 px-6 backdrop-blur-md border-b transition-all duration-300"
-      style={{
-        backgroundColor: theme === 'dark' ? 'rgba(9,9,11,0.92)' : 'rgba(255,255,255,0.95)',
-        borderColor: 'var(--card-border)'
-      }}
-    >
-      <div className="max-w-7xl mx-auto flex items-center justify-between">
-        {/* LOGO */}
-        <Link to="/" className="flex items-center gap-2 group">
-          <div
-            className="w-10 h-10 rounded-xl group-hover:scale-105 transition-all duration-300 flex items-center justify-center overflow-hidden bg-brand-50/50 dark:bg-white/5 p-1"
-          >
-            <img src="/logo-icon.svg" alt="JeevDhara Logo" className="w-full h-full object-contain" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xl font-black tracking-tight leading-none" style={{ color: 'var(--text-heading)' }}>
-              Jeev<span className="text-brand-600">Dhara</span>
-            </span>
-            <span className="text-[9px] font-bold tracking-wider uppercase text-teal-700 dark:text-teal-400 mt-1">
-              Every Drop Carries Life.
-            </span>
-          </div>
-        </Link>
-
-        {/* DESKTOP NAV LINKS */}
-        <div className="hidden md:flex items-center gap-8">
+    <>
+      <header
+        className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
+          scrolled || !isLanding
+            ? 'bg-[#050505]/85 backdrop-blur-xl border-b border-white/[0.08]'
+            : 'bg-transparent'
+        }`}
+      >
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12 h-16 sm:h-20 flex items-center justify-between">
+          {/* Minimal Editorial Wordmark */}
           <Link
             to="/"
-            className={`text-sm font-semibold tracking-wide transition-colors ${
-              isActive('/') ? 'text-brand-600' : ''
-            }`}
-            style={isActive('/') ? {} : { color: 'var(--text-muted)' }}
+            className="group inline-flex items-baseline gap-1 font-display text-lg sm:text-xl font-bold tracking-tight text-[#F5F5F5]"
           >
-            Home
+            <span>JEEVDHARA</span>
+            <sup className="text-[10px] font-normal text-[#E53935]">©</sup>
           </Link>
-          {user && (
-            <>
-              <Link
-                to="/dashboard"
-                className={`text-sm font-semibold tracking-wide transition-colors ${
-                  isActive('/dashboard') ? 'text-brand-600' : ''
-                }`}
-                style={isActive('/dashboard') ? {} : { color: 'var(--text-muted)' }}
+
+          {/* Desktop Minimal Links */}
+          <nav className="hidden lg:flex items-center gap-7 text-xs font-medium tracking-[0.12em] uppercase text-[#A1A1AA]">
+            {SECTION_LINKS.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                onClick={(e) => handleAnchorNav(e, item.href)}
+                className="hover:text-[#F5F5F5] transition-colors duration-200"
               >
-                Dashboard
-              </Link>
-              <Link
-                to="/create-request"
-                className={`text-sm font-semibold tracking-wide transition-colors ${
-                  isActive('/create-request') ? 'text-brand-600' : ''
-                }`}
-                style={isActive('/create-request') ? {} : { color: 'var(--text-muted)' }}
-              >
-                Request Blood
-              </Link>
-              {profile?.role === 'admin' && (
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          {/* Right Actions + Drawer Trigger */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            {user ? (
+              <>
                 <Link
-                  to="/admin"
-                  className={`text-sm font-semibold tracking-wide transition-colors ${
-                    isActive('/admin') ? 'text-brand-600' : ''
-                  }`}
-                  style={isActive('/admin') ? {} : { color: 'var(--text-muted)' }}
+                  to="/dashboard"
+                  className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium uppercase tracking-[0.14em] text-[#F5F5F5] hover:text-[#E53935] transition-colors"
                 >
-                  Admin Panel
+                  Dashboard
                 </Link>
-              )}
-            </>
-          )}
-        </div>
-
-        {/* DESKTOP ACTIONS */}
-        <div className="hidden md:flex items-center gap-5">
-          {/* Day / Night Theme Switch */}
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-xl transition-all cursor-pointer"
-            style={{
-              background: 'var(--subtle-bg)',
-              border: '1px solid var(--card-border)',
-              color: 'var(--text-muted)'
-            }}
-            title={theme === 'light' ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
-          >
-            {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-          </button>
-
-          {user ? (
-            <>
-              {/* Donor Status Toggle (only for donors) */}
-              {profile?.role !== 'bloodbank' && (
-                <div
-                  className="flex items-center gap-2.5 px-3 py-1.5 rounded-xl"
-                  style={{ background: 'var(--subtle-bg)', border: '1px solid var(--card-border)' }}
-                >
-                  <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>Status:</span>
-                  <button
-                    onClick={toggleAvailability}
-                    className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-300 focus:outline-none cursor-pointer ${
-                      profile?.isAvailable ? 'bg-emerald-500' : 'bg-gray-400'
-                    }`}
-                    title="Toggle active status"
+                {applicationProfile?.role === 'admin' && (
+                  <Link
+                    to="/admin"
+                    className="hidden md:inline-flex items-center text-xs font-medium uppercase tracking-[0.14em] text-[#4DB6AC] hover:text-white transition-colors"
                   >
-                    <span
-                      className={`inline-block h-3 w-3 transform rounded-full bg-white transition-transform duration-300 ${
-                        profile?.isAvailable ? 'translate-x-5' : 'translate-x-1'
-                      }`}
-                    />
-                  </button>
-                  <span
-                    className={`text-xs font-bold uppercase tracking-wider ${
-                      profile?.isAvailable ? 'text-emerald-500' : ''
-                    }`}
-                    style={profile?.isAvailable ? {} : { color: 'var(--text-muted)' }}
-                  >
-                    {profile?.isAvailable ? 'Available' : 'Unavailable'}
-                  </span>
-                </div>
-              )}
-
-              {/* User Dropdown */}
-              <div className="relative">
-                <button
-                  onClick={() => setDropdownOpen(!dropdownOpen)}
-                  className="flex items-center gap-1.5 transition-all py-1.5 px-3 rounded-lg font-semibold text-sm cursor-pointer"
-                  style={{ color: 'var(--text-heading)' }}
-                >
-                  <div className="w-6.5 h-6.5 rounded-full bg-brand-600 flex items-center justify-center text-white text-xs font-bold uppercase">
-                    {profile?.name?.charAt(0) || user?.email?.charAt(0)}
-                  </div>
-                  <span>{profile?.name?.split(' ')[0] || user?.email?.split('@')[0]}</span>
-                  <ChevronDown className="w-3.5 h-3.5" style={{ color: 'var(--text-muted)' }} />
-                </button>
-
-                {dropdownOpen && (
-                  <div
-                    className="absolute right-0 mt-2 w-52 rounded-xl shadow-2xl py-1 z-50"
-                    style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)' }}
-                  >
-                    <div className="px-4 py-2 border-b" style={{ borderColor: 'var(--card-border)' }}>
-                      <span className="text-[9px] font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>
-                        {roleLabel} Account
-                      </span>
-                    </div>
-                    <Link
-                      to="/profile"
-                      onClick={() => setDropdownOpen(false)}
-                      className="flex items-center gap-2 py-2.5 px-4 text-xs font-semibold transition-colors"
-                      style={{ color: 'var(--text-muted)' }}
-                    >
-                      <User className="w-4 h-4" />
-                      <span>My Profile Settings</span>
-                    </Link>
-                    <button
-                      onClick={handleLogout}
-                      className="w-full flex items-center gap-2 text-brand-600 hover:text-brand-700 py-2.5 px-4 text-xs font-bold border-t text-left cursor-pointer"
-                      style={{ borderColor: 'var(--card-border)' }}
-                    >
-                      <LogOut className="w-4 h-4 text-brand-500" />
-                      <span>Logout Account</span>
-                    </button>
-                  </div>
+                    Admin
+                  </Link>
                 )}
-              </div>
-            </>
-          ) : (
-            <div className="flex items-center gap-4">
-              <Link
-                to="/login"
-                className="text-sm font-semibold transition-colors"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                Login
-              </Link>
-              <Link
-                to="/register"
-                className="bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold py-2.5 px-5 rounded-xl transition-all shadow-lg shadow-brand-500/30"
-              >
-                Join JeevDhara
-              </Link>
-            </div>
-          )}
-        </div>
+                <Link
+                  to="/create-request"
+                  className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#C62828] hover:bg-[#E53935] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white transition-colors"
+                >
+                  Request Blood
+                </Link>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className="hidden sm:inline-flex text-xs font-medium uppercase tracking-[0.14em] text-[#A1A1AA] hover:text-[#F5F5F5] transition-colors"
+                >
+                  Login
+                </Link>
+                <Link
+                  to="/register"
+                  className="hidden sm:inline-flex items-center gap-1.5 rounded-full border border-white/20 hover:border-[#E53935] hover:bg-[#C62828] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#F5F5F5] transition-all duration-300"
+                >
+                  Get Started
+                </Link>
+              </>
+            )}
 
-        {/* MOBILE MENU BUTTON - Replaced by MobileBottomNav, just keep Theme/Live toggle on top right */}
-        <div className="md:hidden flex items-center gap-3">
-          <button
-            onClick={toggleTheme}
-            className="p-1.5 rounded-lg transition-colors cursor-pointer"
-            style={{ background: 'var(--subtle-bg)', border: '1px solid var(--card-border)', color: 'var(--text-muted)' }}
-            title="Toggle Theme"
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={menuOpen}
+              className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/15 bg-[#101010]/80 text-[#F5F5F5] hover:border-[#E53935] transition-colors cursor-pointer"
+            >
+              {menuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Full-Screen Editorial Drawer */}
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+            className="fixed inset-0 z-50 bg-[#050505]/98 backdrop-blur-2xl flex flex-col justify-between p-6 sm:p-12 overflow-y-auto"
           >
-            {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
-          </button>
-          {user && profile?.role !== 'bloodbank' && (
-            <div className="flex items-center gap-1.5 px-2 py-1 rounded-lg" style={{ background: 'var(--subtle-bg)', border: '1px solid var(--card-border)' }}>
-              <button
-                onClick={toggleAvailability}
-                className={`relative inline-flex h-4 w-7 items-center rounded-full transition-colors duration-300 focus:outline-none cursor-pointer ${
-                  profile?.isAvailable ? 'bg-emerald-500' : 'bg-gray-400'
-                }`}
-                title="Toggle Status"
+            <div className="flex items-center justify-between">
+              <Link
+                to="/"
+                onClick={() => setMenuOpen(false)}
+                className="font-display text-xl font-bold tracking-tight text-[#F5F5F5]"
               >
-                <span className={`inline-block h-2 w-2 transform rounded-full bg-white transition-transform duration-300 ${profile?.isAvailable ? 'translate-x-4' : 'translate-x-1'}`} />
+                JEEVDHARA<sup className="text-[10px] text-[#E53935]">©</sup>
+              </Link>
+              <button
+                type="button"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close navigation menu"
+                className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/20 text-[#F5F5F5] hover:border-[#E53935] transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
               </button>
-              <span className={`text-[10px] font-bold uppercase tracking-wider ${profile?.isAvailable ? 'text-emerald-500' : ''}`} style={profile?.isAvailable ? {} : { color: 'var(--text-muted)' }}>
-                {profile?.isAvailable ? 'Available' : 'Busy'}
-              </span>
             </div>
-          )}
-        </div>
-      </div>
 
-    </nav>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 my-10 items-end">
+              <div className="lg:col-span-7 flex flex-col gap-3">
+                <span className="text-[11px] uppercase tracking-[0.22em] text-[#E53935] mb-2">
+                  Navigation
+                </span>
+                {SECTION_LINKS.map((item, index) => (
+                  <motion.a
+                    key={item.label}
+                    href={item.href}
+                    onClick={(e) => handleAnchorNav(e, item.href)}
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    transition={{ delay: index * 0.04 }}
+                    className="group flex items-center justify-between border-b border-white/[0.08] py-3 font-display text-2xl sm:text-4xl font-medium tracking-tight text-[#F5F5F5] hover:text-[#E53935] transition-colors"
+                  >
+                    <span>{item.label}</span>
+                    <ArrowUpRight className="w-5 h-5 text-[#A1A1AA] group-hover:text-[#E53935] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                  </motion.a>
+                ))}
+              </div>
+
+              <div className="lg:col-span-5 flex flex-col gap-6 border-t lg:border-t-0 lg:border-l border-white/[0.08] pt-8 lg:pt-0 lg:pl-10">
+                <div>
+                  <span className="text-[11px] uppercase tracking-[0.22em] text-[#A1A1AA]">
+                    Platform Access
+                  </span>
+                  <div className="mt-4 flex flex-col gap-3">
+                    {user ? (
+                      <>
+                        <Link
+                          to="/dashboard"
+                          className="inline-flex items-center justify-between rounded-xl bg-[#171717] border border-white/10 px-5 py-3.5 text-sm font-semibold text-[#F5F5F5] hover:border-[#E53935]"
+                        >
+                          <span>Operational Dashboard</span>
+                          <ArrowUpRight className="w-4 h-4" />
+                        </Link>
+                        <Link
+                          to="/create-request"
+                          className="inline-flex items-center justify-between rounded-xl bg-[#C62828] px-5 py-3.5 text-sm font-semibold text-white hover:bg-[#E53935]"
+                        >
+                          <span>Find Blood Support</span>
+                          <ArrowUpRight className="w-4 h-4" />
+                        </Link>
+                        <Link
+                          to="/donors"
+                          className="inline-flex items-center justify-between rounded-xl bg-[#171717] border border-white/10 px-5 py-3.5 text-sm font-semibold text-[#F5F5F5] hover:border-white/25"
+                        >
+                          <span>Network Directory</span>
+                          <ArrowUpRight className="w-4 h-4" />
+                        </Link>
+                        <Link
+                          to="/profile"
+                          className="inline-flex items-center justify-between rounded-xl bg-[#171717] border border-white/10 px-5 py-3.5 text-sm font-semibold text-[#F5F5F5] hover:border-white/25"
+                        >
+                          <span>My Profile & Eligibility</span>
+                          <ArrowUpRight className="w-4 h-4" />
+                        </Link>
+                        {applicationProfile?.role === 'admin' && (
+                          <Link
+                            to="/admin"
+                            className="inline-flex items-center justify-between rounded-xl bg-[#00695C]/20 border border-[#00695C]/40 px-5 py-3.5 text-sm font-semibold text-[#4DB6AC]"
+                          >
+                            <span>Admin Console</span>
+                            <ArrowUpRight className="w-4 h-4" />
+                          </Link>
+                        )}
+                        <button
+                          type="button"
+                          onClick={handleLogout}
+                          className="mt-2 inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#A1A1AA] hover:text-[#E53935] cursor-pointer"
+                        >
+                          <LogOut className="w-4 h-4" /> Sign Out
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <Link
+                          to="/register"
+                          className="inline-flex items-center justify-between rounded-xl bg-[#C62828] px-5 py-4 text-sm font-semibold uppercase tracking-[0.12em] text-white hover:bg-[#E53935]"
+                        >
+                          <span>Get Started — Become a Donor</span>
+                          <ArrowUpRight className="w-4 h-4" />
+                        </Link>
+                        <Link
+                          to="/login"
+                          className="inline-flex items-center justify-between rounded-xl bg-[#171717] border border-white/12 px-5 py-4 text-sm font-semibold uppercase tracking-[0.12em] text-[#F5F5F5] hover:border-white/30"
+                        >
+                          <span>Sign In to Account</span>
+                          <ArrowUpRight className="w-4 h-4" />
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <p className="text-xs leading-relaxed text-[#A1A1AA]">
+                  Every Drop Carries Life. Voluntary donor, hospital, and licensed blood-centre coordination.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/[0.08] pt-6 text-xs text-[#A1A1AA]">
+              <span>© {new Date().getFullYear()} JeevDhara</span>
+              <span>Emergency Blood Coordination Platform</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 };
 

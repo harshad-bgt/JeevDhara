@@ -1,130 +1,45 @@
 import React from 'react';
-import {
-  CheckCircle2,
-  AlertTriangle,
-  XCircle,
-  HelpCircle,
-  ShieldCheck,
-  Clock,
-  Stethoscope,
-  Activity
-} from 'lucide-react';
 
-/**
- * StatusBadge — Accessible healthcare status indicator
- * Combines semantic icons, distinct color palettes, and explicit text labels.
- * Never communicates information through color alone.
- */
-const STATUS_CONFIGS = {
-  // Blood Inventory Availability Statuses
-  available: {
-    label: 'Available',
-    icon: CheckCircle2,
-    bg: 'rgba(16, 185, 129, 0.1)',
-    text: '#059669',
-    border: 'rgba(16, 185, 129, 0.25)'
-  },
-  'low-stock': {
-    label: 'Low Stock',
-    icon: AlertTriangle,
-    bg: 'rgba(245, 158, 11, 0.12)',
-    text: '#d97706',
-    border: 'rgba(245, 158, 11, 0.3)'
-  },
-  unavailable: {
-    label: 'Unavailable',
-    icon: XCircle,
-    bg: 'rgba(239, 68, 68, 0.1)',
-    text: '#dc2626',
-    border: 'rgba(239, 68, 68, 0.25)'
-  },
-  unverified: {
-    label: 'Unverified',
-    icon: HelpCircle,
-    bg: 'rgba(100, 116, 139, 0.12)',
-    text: '#64748b',
-    border: 'rgba(100, 116, 139, 0.25)'
-  },
+const STATUS_STYLES = {
+  verified: 'border-[#00695C]/50 bg-[#00695C]/15 text-[#4DB6AC]',
+  eligible: 'border-[#00695C]/50 bg-[#00695C]/15 text-[#4DB6AC]',
+  available: 'border-[#00695C]/50 bg-[#00695C]/15 text-[#4DB6AC]',
+  fulfilled: 'border-[#00695C]/50 bg-[#00695C]/15 text-[#4DB6AC]',
+  accepted: 'border-[#00695C]/50 bg-[#00695C]/15 text-[#4DB6AC]',
+  completed: 'border-[#00695C]/50 bg-[#00695C]/15 text-[#4DB6AC]',
 
-  // Donor Medical Eligibility Statuses
-  eligible: {
-    label: 'Eligible Donor',
-    icon: ShieldCheck,
-    bg: 'rgba(16, 185, 129, 0.12)',
-    text: '#059669',
-    border: 'rgba(16, 185, 129, 0.3)'
-  },
-  'temporarily-deferred': {
-    label: 'Temporarily Deferred',
-    icon: Clock,
-    bg: 'rgba(245, 158, 11, 0.12)',
-    text: '#d97706',
-    border: 'rgba(245, 158, 11, 0.3)'
-  },
-  'needs-medical-review': {
-    label: 'Needs Medical Review',
-    icon: Stethoscope,
-    bg: 'rgba(147, 51, 234, 0.12)',
-    text: '#9333ea',
-    border: 'rgba(147, 51, 234, 0.3)'
-  },
+  critical: 'border-[#E53935]/50 bg-[#C62828]/20 text-[#FF8A80]',
+  high: 'border-[#E53935]/40 bg-[#C62828]/15 text-[#EF9A9A]',
+  urgent: 'border-[#E53935]/50 bg-[#C62828]/20 text-[#FF8A80]',
+  declined: 'border-[#E53935]/35 bg-[#781D2A]/25 text-[#EF9A9A]',
+  deferred: 'border-[#E53935]/35 bg-[#781D2A]/25 text-[#EF9A9A]',
 
-  // Request Urgency Statuses
-  critical: {
-    label: 'Critical Priority',
-    icon: Activity,
-    bg: 'rgba(220, 38, 38, 0.15)',
-    text: '#c62828',
-    border: 'rgba(220, 38, 38, 0.35)',
-    pulse: true
-  },
-  urgent: {
-    label: 'Urgent Need',
-    icon: AlertTriangle,
-    bg: 'rgba(229, 57, 53, 0.1)',
-    text: '#e53935',
-    border: 'rgba(229, 57, 53, 0.25)'
-  },
-  standard: {
-    label: 'Standard Request',
-    icon: Clock,
-    bg: 'rgba(2, 132, 199, 0.1)',
-    text: '#0284c7',
-    border: 'rgba(2, 132, 199, 0.25)'
-  }
+  pending: 'border-amber-500/35 bg-amber-500/10 text-amber-300',
+  stale: 'border-amber-500/35 bg-amber-500/10 text-amber-300',
+  medium: 'border-amber-500/35 bg-amber-500/10 text-amber-300',
+  unverified: 'border-white/15 bg-white/5 text-[#A1A1AA]',
+  unavailable: 'border-white/10 bg-white/5 text-[#71717A]',
 };
 
-const StatusBadge = ({
-  status = 'available',
-  customLabel = null,
-  size = 'md', // 'sm' | 'md'
-  className = ''
-}) => {
-  const normalizedKey = String(status).toLowerCase().replace(/\s+/g, '-');
-  const config = STATUS_CONFIGS[normalizedKey] || {
-    label: customLabel || status,
-    icon: HelpCircle,
-    bg: 'rgba(100, 116, 139, 0.1)',
-    text: '#64748b',
-    border: 'rgba(100, 116, 139, 0.2)'
-  };
-
-  const Icon = config.icon;
-  const isSm = size === 'sm';
+const StatusBadge = ({ status, label, customLabel, className = '' }) => {
+  const key = (status || 'unverified').toLowerCase();
+  let matched = STATUS_STYLES[key];
+  if (!matched) {
+    if (key.includes('eligib') || (key.includes('avail') && !key.includes('unavail'))) {
+      matched = STATUS_STYLES.available;
+    } else if (key.includes('defer')) {
+      matched = STATUS_STYLES.deferred;
+    } else {
+      matched = STATUS_STYLES.unverified;
+    }
+  }
 
   return (
     <span
-      className={`inline-flex items-center gap-1.5 font-bold uppercase tracking-wider rounded-full transition-all ${
-        isSm ? 'px-2 py-0.5 text-[9px]' : 'px-3 py-1 text-[11px]'
-      } ${config.pulse ? 'urgent-pulse' : ''} ${className}`}
-      style={{
-        backgroundColor: config.bg,
-        color: config.text,
-        border: `1px solid ${config.border}`
-      }}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium uppercase tracking-wider ${matched} ${className}`}
     >
-      <Icon className={isSm ? 'w-2.5 h-2.5 shrink-0' : 'w-3.5 h-3.5 shrink-0'} />
-      <span>{customLabel || config.label}</span>
+      <span className="h-1.5 w-1.5 rounded-full bg-current" />
+      {customLabel || label || status || 'Unknown'}
     </span>
   );
 };

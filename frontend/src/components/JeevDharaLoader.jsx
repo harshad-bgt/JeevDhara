@@ -1,226 +1,190 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useId, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 
-/**
- * JeevDharaLoader — Signature Blood-Drop Loading Experience
- * 
- * Elegant SVG blood drop with liquid fill, animated wave surface, 
- * heartbeat pulse transition, and reassuring healthcare messaging.
- */
 const DEFAULT_MESSAGES = [
-  'Connecting you to life-saving support...',
-  'Preparing something meaningful...',
-  'Synchronizing real-time emergency network...',
-  'Loading JeevDhara...'
+  'Connecting lives...',
+  'Finding blood support...',
+  'Preparing JeevDhara...',
 ];
 
+/**
+ * Signature JeevDhara Blood-Drop Loader
+ * 1. Outlined drop appears
+ * 2. Red liquid rises from bottom with animated surface wave
+ * 3. Drop fills crimson and completes with a subtle heartbeat pulse
+ */
 const JeevDharaLoader = ({
-  progress = null, // null for indeterminate wave, 0-100 for determinate fill
-  message = null,
-  size = 'md', // 'sm' | 'md' | 'lg'
+  size = 'md',
+  message,
+  progress = null, // Optional 0-100 real progress; null = indeterminate
   fullScreen = false,
-  className = ''
+  className = '',
 }) => {
-  const [activeMessageIndex, setActiveMessageIndex] = useState(0);
+  const uid = useId().replace(/:/g, '');
+  const prefersReducedMotion = useReducedMotion();
+  const [msgIndex, setMsgIndex] = useState(0);
 
-  // Cycle reassuring healthcare messages every 2.4s if message is not hardcoded
   useEffect(() => {
-    if (message) return;
+    if (message || prefersReducedMotion) return;
     const interval = setInterval(() => {
-      setActiveMessageIndex((prev) => (prev + 1) % DEFAULT_MESSAGES.length);
-    }, 2400);
+      setMsgIndex((prev) => (prev + 1) % DEFAULT_MESSAGES.length);
+    }, 2200);
     return () => clearInterval(interval);
-  }, [message]);
+  }, [message, prefersReducedMotion]);
 
-  const displayMessage = message || DEFAULT_MESSAGES[activeMessageIndex];
+  const dimensions = {
+    sm: { width: 42, height: 54 },
+    md: { width: 68, height: 88 },
+    lg: { width: 96, height: 124 },
+  }[size] || { width: 68, height: 88 };
 
-  // Dimensions based on size prop
-  const sizeMap = {
-    sm: { width: 56, height: 72, viewBox: '0 0 100 130' },
-    md: { width: 90, height: 116, viewBox: '0 0 100 130' },
-    lg: { width: 130, height: 168, viewBox: '0 0 100 130' }
-  };
-  const { width, height, viewBox } = sizeMap[size] || sizeMap.md;
+  const displayMessage = message || DEFAULT_MESSAGES[msgIndex];
+  const hasRealProgress = typeof progress === 'number' && !Number.isNaN(progress);
+  const clampedProgress = hasRealProgress ? Math.max(0, Math.min(100, progress)) : null;
 
-  const isDeterminate = typeof progress === 'number' && !isNaN(progress);
-  const clampedProgress = isDeterminate ? Math.min(100, Math.max(0, progress)) : null;
-  const isComplete = isDeterminate && clampedProgress >= 100;
+  // Map 0..100 progress to SVG y-position (112 = empty bottom, 6 = full top)
+  const targetY = hasRealProgress ? 112 - (clampedProgress / 100) * 106 : null;
 
-  // Calculate liquid fill Y offset:
-  // Blood drop path bounds are approx y=10 (tip) to y=120 (bottom rounded curve).
-  // Total fill height range = 110.
-  // When progress = 0%, fillY = 125 (empty). When progress = 100%, fillY = 5 (fully filled).
-  const fillY = isDeterminate
-    ? 125 - (clampedProgress / 100) * 120
-    : 45; // indeterminate mid-height with rolling wave
+  const dropPath =
+    'M48 6 C48 6 10 52 10 78 C10 99 27 114 48 114 C69 114 86 99 86 78 C86 52 48 6 48 6 Z';
 
-  const containerClasses = fullScreen
-    ? 'fixed inset-0 z-50 flex flex-col items-center justify-center backdrop-blur-md transition-all duration-300'
-    : 'flex flex-col items-center justify-center py-6 px-4';
-
-  const containerBg = fullScreen
-    ? { background: 'rgba(248, 250, 252, 0.88)' }
-    : {};
-
-  return (
+  const content = (
     <div
-      className={`${containerClasses} ${className}`}
-      style={fullScreen ? containerBg : undefined}
+      className={`inline-flex flex-col items-center justify-center gap-4 select-none ${className}`}
       role="status"
       aria-live="polite"
       aria-label={displayMessage}
     >
-      <div className={`relative flex items-center justify-center ${isComplete ? 'animate-heartbeat' : 'animate-drop-pulse'}`}>
+      <motion.div
+        className="relative flex items-center justify-center"
+        animate={
+          prefersReducedMotion
+            ? {}
+            : {
+                scale: [1, 1, 1.06, 1, 1.04, 1],
+              }
+        }
+        transition={{
+          duration: 2.8,
+          repeat: Infinity,
+          times: [0, 0.65, 0.74, 0.82, 0.9, 1],
+          ease: 'easeInOut',
+        }}
+      >
+        {/* Subtle crimson ambient glow */}
+        <div
+          className="absolute inset-0 rounded-full blur-xl opacity-35 pointer-events-none"
+          style={{ background: 'radial-gradient(circle, #C62828 0%, transparent 70%)' }}
+        />
+
         <svg
-          width={width}
-          height={height}
-          viewBox={viewBox}
-          className="overflow-visible"
+          width={dimensions.width}
+          height={dimensions.height}
+          viewBox="0 0 96 120"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="relative z-10 overflow-visible"
         >
           <defs>
-            {/* The signature organic blood-drop outline clipping path */}
-            <clipPath id="jeevdhara-drop-clip">
-              <path
-                d="M 50 10 
-                   C 50 10, 88 64, 88 92 
-                   A 38 38 0 1 1 12 92 
-                   C 12 64, 50 10, 50 10 Z"
-              />
+            <clipPath id={`drop-clip-${uid}`}>
+              <path d={dropPath} />
             </clipPath>
-
-            {/* Deep Medical Red to Vibrant Crimson liquid gradient */}
-            <linearGradient id="blood-liquid-grad" x1="0%" y1="100%" x2="0%" y2="0%">
-              <stop offset="0%" stopColor="#C62828" />
-              <stop offset="60%" stopColor="#E53935" />
-              <stop offset="100%" stopColor="#FF5252" />
-            </linearGradient>
-
-            {/* Inner gloss reflection gradient */}
-            <linearGradient id="drop-gloss" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.4" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity="0.0" />
-            </linearGradient>
-
-            {/* Background container gradient */}
-            <linearGradient id="drop-bg-grad" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="#fee2e2" stopOpacity="0.6" />
-              <stop offset="100%" stopColor="#fecaca" stopOpacity="0.3" />
+            <linearGradient id={`crimson-grad-${uid}`} x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#E53935" />
+              <stop offset="55%" stopColor="#C62828" />
+              <stop offset="100%" stopColor="#781D2A" />
             </linearGradient>
           </defs>
 
-          {/* 1. Subtle Outer Glow */}
-          <path
-            d="M 50 10 C 50 10, 88 64, 88 92 A 38 38 0 1 1 12 92 C 12 64, 50 10, 50 10 Z"
-            fill="none"
-            stroke="#E53935"
-            strokeWidth="6"
-            strokeOpacity="0.15"
-            className="filter blur-[3px]"
-          />
+          {/* Dark inner fill */}
+          <path d={dropPath} fill="#101010" />
 
-          {/* 2. Glassy Container Body */}
-          <path
-            d="M 50 10 C 50 10, 88 64, 88 92 A 38 38 0 1 1 12 92 C 12 64, 50 10, 50 10 Z"
-            fill="url(#drop-bg-grad)"
-            stroke="#cbd5e1"
-            strokeWidth="1.5"
-            className="dark:stroke-slate-700 transition-colors"
-          />
-
-          {/* 3. Clipped Filling Liquid with Animated Waves */}
-          <g clipPath="url(#jeevdhara-drop-clip)">
-            {/* The rising liquid body */}
-            <rect
-              x="0"
-              y={fillY}
-              width="100"
-              height="140"
-              fill="url(#blood-liquid-grad)"
-              className="transition-all duration-500 ease-out"
-            />
-
-            {/* Animated Liquid Wave Crest */}
-            {!isComplete && (
-              <g
-                className="animate-liquid-wave"
-                style={{
-                  transform: `translateY(${fillY}px)`,
-                  transition: 'transform 0.5s ease-out'
-                }}
+          {/* Rising Liquid + Wave inside Clipped Drop */}
+          <g clipPath={`url(#drop-clip-${uid})`}>
+            {prefersReducedMotion ? (
+              <rect
+                x="0"
+                y={hasRealProgress ? targetY : 36}
+                width="96"
+                height="120"
+                fill={`url(#crimson-grad-${uid})`}
+              />
+            ) : (
+              <motion.g
+                initial={{ y: 112 }}
+                animate={
+                  hasRealProgress
+                    ? { y: targetY }
+                    : {
+                        y: [112, 54, 10, 10, 112],
+                      }
+                }
+                transition={
+                  hasRealProgress
+                    ? { duration: 0.5, ease: 'easeOut' }
+                    : {
+                        duration: 2.8,
+                        repeat: Infinity,
+                        times: [0, 0.38, 0.7, 0.9, 1],
+                        ease: 'easeInOut',
+                      }
+                }
               >
-                {/* Sine wave pattern covering 200px width for seamless loop */}
-                <path
-                  d="M 0 0 
-                     Q 25 -6, 50 0 
-                     T 100 0 
-                     T 150 0 
-                     T 200 0 
-                     L 200 20 
-                     L 0 20 Z"
-                  fill="#FF5252"
-                  opacity="0.8"
-                />
-                <path
-                  d="M 0 2 
-                     Q 25 6, 50 2 
-                     T 100 2 
-                     T 150 2 
-                     T 200 2 
-                     L 200 20 
-                     L 0 20 Z"
-                  fill="#C62828"
-                  opacity="0.5"
-                />
-              </g>
+                {/* Animated Wave Surface */}
+                <g className="animate-wave-slide">
+                  <path
+                    d="M0 8 Q 12 0, 24 8 T 48 8 T 72 8 T 96 8 T 120 8 T 144 8 T 168 8 T 192 8 L 192 130 L 0 130 Z"
+                    fill={`url(#crimson-grad-${uid})`}
+                  />
+                </g>
+              </motion.g>
             )}
+
+            {/* Specular inner highlight */}
+            <path
+              d="M32 48 C25 60 22 72 24 84"
+              stroke="rgba(255,255,255,0.22)"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
           </g>
 
-          {/* 4. Elegant Top Glass Curve Reflection */}
-          <path
-            d="M 44 26 
-               C 36 42, 24 66, 24 88 
-               C 24 94, 25 100, 27 106 
-               C 22 98, 20 90, 20 84 
-               C 20 62, 36 38, 44 26 Z"
-            fill="url(#drop-gloss)"
-          />
-
-          {/* 5. Precision Outline Border */}
-          <path
-            d="M 50 10 C 50 10, 88 64, 88 92 A 38 38 0 1 1 12 92 C 12 64, 50 10, 50 10 Z"
-            fill="none"
-            stroke="#E53935"
-            strokeWidth="2.2"
+          {/* Crisp Drop Outline */}
+          <motion.path
+            d={dropPath}
+            stroke="rgba(245, 245, 245, 0.7)"
+            strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
+            initial={prefersReducedMotion ? false : { pathLength: 0, opacity: 0.4 }}
+            animate={{ pathLength: 1, opacity: 1 }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
           />
         </svg>
+      </motion.div>
 
-        {/* Heartbeat pulse center icon when completed */}
-        {isComplete && (
-          <div className="absolute inset-0 flex items-center justify-center pt-5">
-            <svg className="w-6 h-6 text-white drop-shadow-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          </div>
-        )}
-      </div>
-
-      {/* Progress percentage or reassuring message */}
-      <div className="mt-4 text-center max-w-xs space-y-1">
-        {isDeterminate && (
-          <div className="text-xs font-black text-brand-600 tracking-wider">
-            {Math.round(clampedProgress)}%
-          </div>
-        )}
-        <p className="text-xs font-semibold tracking-wide text-slate-700 dark:text-slate-300 transition-opacity duration-300">
+      <div className="flex flex-col items-center gap-1 text-center">
+        <span className="text-xs font-medium tracking-[0.22em] uppercase text-[#A1A1AA]">
           {displayMessage}
-        </p>
-        <span className="text-[10px] font-bold text-teal-700 dark:text-teal-400 uppercase tracking-widest block">
-          JeevDhara Lifeline
         </span>
+        {hasRealProgress && (
+          <span className="text-[11px] font-mono text-[#E53935] tabular-nums">
+            {Math.round(clampedProgress)}%
+          </span>
+        )}
       </div>
     </div>
   );
+
+  if (fullScreen) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#050505]/95 backdrop-blur-md">
+        {content}
+      </div>
+    );
+  }
+
+  return content;
 };
 
 export default JeevDharaLoader;

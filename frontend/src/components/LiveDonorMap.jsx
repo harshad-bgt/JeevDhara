@@ -113,9 +113,9 @@ const LiveDonorMap = () => {
         scrollWheelZoom: true
       });
 
-      // OpenStreetMap standard tiles (completely free, no API key required)
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      // CartoDB DarkMatter tiles (free, no API key required, matches dark editorial theme)
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
         maxZoom: 19
       }).addTo(map);
 
@@ -354,66 +354,53 @@ const LiveDonorMap = () => {
   }, [mapReady, donors, institutions, requests, viewMode]);
 
   return (
-    <div className="space-y-4">
+    <div className="p-4 sm:p-5 space-y-4">
       {/* Map Header */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <MapPin className="w-5 h-5 text-brand-600" />
-          <h2 className="text-2xl font-bold" style={{ color: 'var(--text-heading)' }}>
-            Live Donor Map
-          </h2>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <MapPin className="w-4 h-4 text-[#E53935]" />
+          <h3 className="font-display text-base sm:text-lg font-medium text-[#F5F5F5]">
+            Live Network Radar
+          </h3>
         </div>
-        <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-lg mr-2" style={{ border: '1px solid var(--card-border)' }}>
-            <button
-              onClick={() => setViewMode('radar')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-md transition-all flex items-center gap-1 ${viewMode === 'radar' ? 'bg-white dark:bg-slate-700 shadow-sm text-brand-600' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
-            >
-              Radar
-            </button>
-            <button
-              onClick={() => setViewMode('cluster')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-md transition-all ${viewMode === 'cluster' ? 'bg-white dark:bg-slate-700 shadow-sm text-brand-600' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
-            >
-              Clusters
-            </button>
-            <button
-              onClick={() => setViewMode('heatmap')}
-              className={`px-3 py-1.5 text-xs font-bold rounded-md transition-all ${viewMode === 'heatmap' ? 'bg-white dark:bg-slate-700 shadow-sm text-brand-600' : 'text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
-            >
-              Heatmap
-            </button>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1 bg-[#171717] p-1 rounded-full border border-white/[0.08]">
+            {['radar', 'cluster', 'heatmap'].map((mode) => (
+              <button
+                key={mode}
+                type="button"
+                onClick={() => setViewMode(mode)}
+                className={`px-3 py-1 text-[11px] font-semibold uppercase tracking-wider rounded-full transition-colors cursor-pointer ${
+                  viewMode === mode
+                    ? 'bg-[#C62828] text-white'
+                    : 'text-[#A1A1AA] hover:text-[#F5F5F5]'
+                }`}
+              >
+                {mode === 'cluster' ? 'Clusters' : mode}
+              </button>
+            ))}
           </div>
-          <div className="flex items-center gap-3 hidden sm:flex">
-            <div className="flex items-center gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-brand-600 inline-block"></span>
-              <span className="text-[10px] font-bold" style={{ color: 'var(--text-muted)' }}>Available</span>
-            </div>
-            <div className="flex items-center gap-1">
-              <span className="w-2 h-2 rounded-full" style={{ background: 'var(--text-muted)' }}></span>
-              <span className="text-[10px] font-bold" style={{ color: 'var(--text-muted)' }}>Unavailable</span>
-            </div>
+          <div className="hidden sm:flex items-center gap-3 text-[10px] uppercase tracking-wider text-[#A1A1AA]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#E53935]" />
+              Available
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="w-2 h-2 rounded-full bg-[#4DB6AC]" />
+              Centre
+            </span>
           </div>
         </div>
       </div>
-      <p className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-        Anonymized blood-drop markers showing eligible donor locations. Personal details are not exposed.
-      </p>
 
       {/* Map Container */}
-      <div
-        className="card-panel overflow-hidden relative"
-        style={{ height: '420px', border: '1px solid var(--card-border)' }}
-      >
+      <div className="overflow-hidden relative rounded-xl border border-white/[0.08] bg-[#050505]" style={{ height: '420px' }}>
         {loading && (
-          <div className="absolute inset-0 flex items-center justify-center z-10 backdrop-blur-xs" style={{ background: 'var(--card-bg)' }}>
-            <JeevDharaLoader size="sm" message="Synchronizing live geospatial donor network..." />
+          <div className="absolute inset-0 flex items-center justify-center z-10 bg-[#050505]/85 backdrop-blur-sm">
+            <JeevDharaLoader size="sm" message="Synchronizing live network..." />
           </div>
         )}
-        <div
-          ref={mapRef}
-          style={{ width: '100%', height: '100%', zIndex: 1 }}
-        />
+        <div ref={mapRef} style={{ width: '100%', height: '100%', zIndex: 1 }} />
       </div>
     </div>
   );
