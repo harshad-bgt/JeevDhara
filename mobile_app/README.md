@@ -1,17 +1,26 @@
-# jeevan_mobile
+# JeevDhara Android App (Flutter)
 
-A new Flutter project.
+Every Drop Carries Life.
 
-## Getting Started
+## Backend API Configuration
 
-This project is a starting point for a Flutter application.
+The default development `API_BASE_URL` is set to `http://10.13.49.107:8000/api` in `lib/core/config/app_config.dart`.
 
-A few resources to get you started if this is your first Flutter project:
+You can change the backend IP **without modifying application code** in any of three ways:
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+1. **In-App (No Rebuild Required):** Tap the **Server icon** in the top-right of the **Login** or **Profile** screen, enter `http://<YOUR_PC_IPV4>:8000/api`, and tap **Save & Test**.
+2. **CLI Flag at Build/Run Time:**
+   ```bash
+   flutter build apk --debug --dart-define=API_BASE_URL=http://<YOUR_PC_IPV4>:8000/api
+   ```
+3. **JSON Config File:** Copy `env.json.example` to `env.json`, edit `API_BASE_URL`, and run:
+   ```bash
+   flutter build apk --debug --dart-define-from-file=env.json
+   ```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Local Backend Startup
+
+```powershell
+cd ..\backend
+.\venv\Scripts\python.exe -m uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+```

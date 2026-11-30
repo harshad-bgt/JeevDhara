@@ -48,7 +48,7 @@ const VisualGallerySection = () => {
         </div>
 
         {/* Horizontal scroll on mobile, 4-panel editorial showcase on desktop */}
-        <div className="flex lg:grid lg:grid-cols-12 gap-4 sm:gap-5 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-4 lg:pb-0">
+        <div className="flex lg:grid lg:grid-cols-12 gap-4 sm:gap-5 overflow-x-auto lg:overflow-visible snap-x snap-mandatory pb-4 lg:pb-0 [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {GALLERY_ITEMS.map((item, idx) => (
             <motion.article
               key={item.title}

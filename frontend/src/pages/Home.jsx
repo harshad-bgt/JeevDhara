@@ -64,7 +64,12 @@ const Home = () => {
       <HowItWorksSection />
       <EventsSection events={[]} />
       <ImpactSection impact={impact} loading={loading} error={error} />
-      <NetworkSection institutions={liveData.institutions} loading={loading} />
+      <NetworkSection
+        donors={liveData.donors}
+        institutions={liveData.institutions}
+        loading={loading}
+        error={error}
+      />
       <FaqSection />
       <FinalCtaSection />
     </div>

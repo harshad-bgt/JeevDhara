@@ -33,7 +33,7 @@ const Navbar = () => {
   }, [location.pathname, location.hash]);
 
   const handleAnchorNav = (e, href) => {
-    const [path, hash] = href.split('#');
+    const [, hash] = href.split('#');
     if (location.pathname === '/' && hash) {
       e.preventDefault();
       const target = document.getElementById(hash);
@@ -77,7 +77,7 @@ const Navbar = () => {
           </Link>
 
           {/* Desktop Minimal Links */}
-          <nav className="hidden lg:flex items-center gap-7 text-xs font-medium tracking-[0.12em] uppercase text-[#A1A1AA]">
+          <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-xs font-medium tracking-[0.12em] uppercase text-[#A1A1AA]">
             {SECTION_LINKS.map((item) => (
               <a
                 key={item.label}
