@@ -673,6 +673,20 @@ class JeevDharaSecurityTests(unittest.TestCase):
             )
 
     # ── I. RENDER DEPLOYMENT & HEALTHZ TESTS ──
+    def test_api_health_get_and_head(self):
+        with patch("app.main.ping_database", return_value=(True, None)):
+            res_get = self.client.get("/api/health")
+            self.assertEqual(res_get.status_code, 200)
+            body = res_get.json()
+            self.assertEqual(body["status"], "healthy")
+            self.assertEqual(body["service"], "JeevDhara Backend")
+            self.assertEqual(body["database"], "connected")
+            self.assertIn("auth", body)
+
+            res_head = self.client.head("/api/health")
+            self.assertEqual(res_head.status_code, 200)
+            self.assertEqual(res_head.content, b"")
+
     def test_healthz_and_production_db_guard(self):
         with patch("app.main.ping_database", return_value=(True, None)):
             res_ok = self.client.get("/healthz")

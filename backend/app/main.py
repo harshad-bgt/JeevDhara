@@ -1,6 +1,6 @@
 import os
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
@@ -106,3 +106,8 @@ async def health_check():
         "database": "connected" if db_ok else "disconnected",
         "auth": auth_mode,
     }
+
+
+@app.head("/api/health")
+async def health_check_head():
+    return Response(status_code=200)
