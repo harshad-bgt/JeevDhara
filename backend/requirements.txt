@@ -1,6 +1,7 @@
 fastapi
 uvicorn
 pymongo
+dnspython
 firebase-admin
 pydantic
 pydantic-settings

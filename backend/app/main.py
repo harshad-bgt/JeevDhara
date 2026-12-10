@@ -1,4 +1,5 @@
 import os
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -9,7 +10,7 @@ import firebase_admin
 # Load environment variables
 load_dotenv()
 
-from app.config.database import ping_database
+from app.config.database import ping_database, close_mongo_connection
 from app.api import auth, donors, requests, admin
 
 
@@ -32,10 +33,17 @@ def get_allowed_origins() -> list[str]:
     return ["http://localhost:5173", "http://127.0.0.1:5173"]
 
 
+@asynccontextmanager
+async def lifespan(_: FastAPI):
+    yield
+    close_mongo_connection()
+
+
 app = FastAPI(
     title="JeevDhara API",
     description="JeevDhara — Every Drop Carries Life (Blood Coordination Platform)",
     version="2.0.0",
+    lifespan=lifespan,
 )
 
 app.add_middleware(
@@ -68,6 +76,17 @@ app.include_router(admin.router, prefix="/api/admin", tags=["Admin Panel"])
 @app.get("/")
 async def root():
     return {"message": "Welcome to JeevDhara API", "tagline": "Every Drop Carries Life."}
+
+
+@app.get("/healthz")
+async def healthz():
+    db_ok, _ = await ping_database()
+    if not db_ok:
+        return JSONResponse(
+            status_code=503,
+            content={"status": "degraded", "database": "disconnected"},
+        )
+    return {"status": "ok", "database": "connected"}
 
 
 @app.get("/api/health")

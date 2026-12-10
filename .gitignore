@@ -36,3 +36,7 @@ __pycache__/
 
 # Secrets
 firebase-admin.json
+*firebase-adminsdk*.json
+*service-account*.json
+*.pem
+*.key

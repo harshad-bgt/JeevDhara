@@ -27,7 +27,12 @@ def get_database():
     if db is not None:
         return db
 
-    mongodb_url = os.environ.get("MONGODB_URL") or os.environ.get("MONGODB_URI") or "mongodb://localhost:27017/jeevan"
+    env = os.environ.get("ENVIRONMENT", "development").strip().lower()
+    mongodb_url = os.environ.get("MONGODB_URL") or os.environ.get("MONGODB_URI")
+    if not mongodb_url:
+        if env == "production":
+            raise RuntimeError("MONGODB_URL must be configured when ENVIRONMENT=production.")
+        mongodb_url = "mongodb://localhost:27017/jeevan"
 
     try:
         logger.info("Connecting to MongoDB...")

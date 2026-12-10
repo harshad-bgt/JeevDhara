@@ -672,6 +672,33 @@ class JeevDharaSecurityTests(unittest.TestCase):
                 403,
             )
 
+    # ── I. RENDER DEPLOYMENT & HEALTHZ TESTS ──
+    def test_healthz_and_production_db_guard(self):
+        with patch("app.main.ping_database", return_value=(True, None)):
+            res_ok = self.client.get("/healthz")
+            self.assertEqual(res_ok.status_code, 200)
+            self.assertEqual(res_ok.json(), {"status": "ok", "database": "connected"})
+
+        with patch("app.main.ping_database", return_value=(False, "timeout")):
+            res_deg = self.client.get("/healthz")
+            self.assertEqual(res_deg.status_code, 503)
+            self.assertEqual(res_deg.json(), {"status": "degraded", "database": "disconnected"})
+
+        from app.config import database as db_cfg
+        with patch.object(db_cfg, "db", None), patch.dict(
+            os.environ, {"ENVIRONMENT": "production"}, clear=False
+        ):
+            env_backup_url = os.environ.pop("MONGODB_URL", None)
+            env_backup_uri = os.environ.pop("MONGODB_URI", None)
+            try:
+                with self.assertRaises(RuntimeError):
+                    db_cfg.get_database()
+            finally:
+                if env_backup_url is not None:
+                    os.environ["MONGODB_URL"] = env_backup_url
+                if env_backup_uri is not None:
+                    os.environ["MONGODB_URI"] = env_backup_uri
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
